@@ -70,7 +70,7 @@ CcspEthAgent_gtest_bin_SOURCES  = ${top_srcdir}/source/TR-181/board_sbapi/cosa_e
                                   mocks/mock_ccspethagent.cpp \
                                   gtest_main.cpp
 
-CcspEthAgent_gtest_bin_LDFLAGS  = -lgtest -lgmock -lgcov -ldl -lpthread  -lcurl -lrt --coverage
+CcspEthAgent_gtest_bin_LDFLAGS  = -lgtest -lgmock -lgcov -ldl -lpthread  -lcurl -lrt --coverage -Wl,--allow-multiple-definition
 
 CcspEthAgent_gtest_bin_LDADD = $(HOME)/usr/local/lib/libmock_rbus.la \
          $(HOME)/usr/local/lib/libmock_sysevent.la \
