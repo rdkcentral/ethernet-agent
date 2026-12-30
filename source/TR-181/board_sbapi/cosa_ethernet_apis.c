@@ -135,6 +135,10 @@ extern ANSC_HANDLE bus_handle;
 #define PSM_BRLAN0_ETH_MEMBERS    "dmsb.l2net.1.Members.Eth"
 #define BRLAN0_BRIDGE_INSTANCE    1
 
+#if defined (FEATURE_RDKB_WAN_AGENT) || defined (FEATURE_RDKB_WAN_MANAGER)
+#define IFNAME_SIZE 128
+#endif
+
 #if defined (FEATURE_RDKB_WAN_MANAGER)
 #if !defined(WAN_MANAGER_UNIFICATION_ENABLED)
 #include "cosa_ethernet_manager.h"
@@ -335,7 +339,8 @@ static int DmlEthGetPSMRecordValue(char *pPSMEntry, char *pOutputString)
     if ( retPsmGet == CCSP_SUCCESS )
     {
         //Copy till end of the string
-       snprintf( pOutputString, strlen( strValue ) + 1, "%s", strValue );
+	//RDKB-66634 ethernet-agent-develop_High_002
+       snprintf( pOutputString, IFNAME_SIZE, "%s", strValue );
 
         ((CCSP_MESSAGE_BUS_INFO *)bus_handle)->freefunc(strValue);
     }

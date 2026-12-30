@@ -95,6 +95,10 @@
 #define SE_IP_ADDR      "127.0.0.1"
 #define SE_PROG_NAME    "CcspEthAgent"
 
+#ifndef _PLATFORM_RASPBERRYPI_
+#define IFNAME_SIZE 64
+#endif
+
 static int saveID(char* ifName, char* pAlias, ULONG ulInstanceNumber);
 static int loadID(char* ifName, char* pAlias, ULONG* ulInstanceNumber);
 COSA_DML_IF_STATUS getIfStatus(const PUCHAR name, struct ifreq *pIfr);
@@ -701,6 +705,14 @@ CosaDmlEthPortGetClientMac
            ulNumClients = ethGetClientsCount(ulInstanceNumber, total_eth_device, output_struct);
            pEthernetPortFull->DynamicInfo.AssocDevicesCount = 0;
 
+           // RDKB-66634 ethernet-agent-develop_High_001
+           if (ulNumClients > ETH_INTERFACE_MAX_ASSOC_DEVICES)
+           {
+               CcspTraceWarning(("%s: Client count %lu exceeds maximum %d\n",
+                                 __func__, ulNumClients, ETH_INTERFACE_MAX_ASSOC_DEVICES));
+               ulNumClients = ETH_INTERFACE_MAX_ASSOC_DEVICES;
+           }
+
            if( ulNumClients  > 0 )
            {
                pEthernetPortFull->DynamicInfo.AssocDevicesCount = ulNumClients;
@@ -1149,7 +1161,8 @@ static int DmlEthGetPSMRecordValue(char *pPSMEntry, char *pOutputString)
     if ( retPsmGet == CCSP_SUCCESS )
     {
         //Copy till end of the string
-       snprintf( pOutputString, strlen( strValue ) + 1, "%s", strValue );
+	//RDKB-66634 ethernet-agent-develop_High_003
+       snprintf( pOutputString, IFNAME_SIZE, "%s", strValue );
 
         ((CCSP_MESSAGE_BUS_INFO *)g_MessageBusHandle)->freefunc(strValue);
     }
